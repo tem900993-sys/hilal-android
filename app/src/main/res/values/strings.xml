@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">مواقيت الأهلة</string>
+    <string name="notification_channel_name">تنبيهات الأهلة والأحداث</string>
+    <string name="notification_channel_description">تنبيهات محلية لمواقيت تحرّي الهلال والأحداث المحفوظة</string>
+</resources>
