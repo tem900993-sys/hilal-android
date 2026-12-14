@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.hilalcalendar.app.source.AnnualEventsCodec
 import org.hilalcalendar.app.source.Official1447Seed
+import org.hilalcalendar.app.source.Official1448Seed
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -33,7 +34,7 @@ class OfficialUpdateIsolationTest {
 
     @Test
     fun acceptingANewAnnualSourceSetPreservesPersonalEvents() = runBlocking {
-        repository.initialize(emptyList(), emptyList(), Official1447Seed.data())
+        repository.initialize(emptyList(), emptyList(), listOf(Official1447Seed.data()))
         val personalId = database.hilalDao().upsertEvent(
             UserEventEntity(
                 title = "موعد شخصي",
@@ -59,5 +60,16 @@ class OfficialUpdateIsolationTest {
         assertEquals("موعد شخصي", personalEvents.single().title)
         assertEquals("2025-09-12", personalEvents.single().eventDate)
         assertEquals(true, personalEvents.single().isSeasonal)
+    }
+
+    @Test
+    fun initializationIncludesEveryBundledAnnualSourceSet() = runBlocking {
+        repository.initialize(
+            emptyList(),
+            emptyList(),
+            listOf(Official1447Seed.data(), Official1448Seed.data()),
+        )
+
+        assertEquals(listOf(1448, 1447), repository.officialEventSets.first().map { it.sourceYear })
     }
 }

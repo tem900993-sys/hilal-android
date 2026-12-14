@@ -23,7 +23,11 @@ class HilalRepository(private val database: HilalDatabase) {
 
     suspend fun allRecords(): List<HilalRecord> = dao.allRecords().map(HilalRecordEntity::toDomain)
 
-    suspend fun initialize(records: List<HilalRecord>, archives: List<SourceArchiveEntity>, officialSeed: OfficialAnnualEvents) {
+    suspend fun initialize(
+        records: List<HilalRecord>,
+        archives: List<SourceArchiveEntity>,
+        officialSeeds: List<OfficialAnnualEvents>,
+    ) {
         database.withTransaction {
             if (dao.allRecords().isEmpty()) dao.upsertRecords(records.map(HilalRecord::toEntity))
             archives.forEach { seed ->
@@ -33,7 +37,8 @@ class HilalRepository(private val database: HilalDatabase) {
                     importedAtEpochMillis = existing?.importedAtEpochMillis ?: seed.importedAtEpochMillis,
                 ))
             }
-            if (dao.allOfficialEventSets().none { it.sourceYear == officialSeed.hijriYear }) {
+            val existingYears = dao.allOfficialEventSets().map { it.sourceYear }.toSet()
+            officialSeeds.filterNot { it.hijriYear in existingYears }.forEach { officialSeed ->
                 dao.upsertOfficialEventSet(officialSeed.toEntity())
             }
         }

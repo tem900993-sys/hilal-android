@@ -14,6 +14,7 @@ import org.hilalcalendar.app.data.SettingsStore
 import org.hilalcalendar.app.data.SourceArchiveEntity
 import org.hilalcalendar.app.notifications.ReminderScheduler
 import org.hilalcalendar.app.source.Official1447Seed
+import org.hilalcalendar.app.source.Official1448Seed
 import org.hilalcalendar.app.sync.OfficialPdfSyncScheduler
 import org.hilalcalendar.app.sync.SyncScheduler
 import org.hilalcalendar.core.ImportParser
@@ -36,7 +37,7 @@ class HilalApplication : Application() {
                     SourceArchiveEntity(1447, "توقعات الأهلة لعام 1447 هـ — أفق النجف", "https://www.sistani.org/arabic/archive/26930/", "https://www.sistani.org/downloads/ahelleh1447hj.pdf", "e1a8f71b4c13e2e512f9b2e13975c7a8d6a3508d03ad148cf248e23608fd1735"),
                     SourceArchiveEntity(1448, "توقعات الأهلة لعام 1448 هـ — أفق النجف", "https://www.sistani.org/arabic/archive/26961/", "https://www.sistani.org/downloads/ahelleh1448hj.pdf", "220fae960d4453a7f50e491cdca7443e2a24f4bf041365bf772071d36ad62b08"),
                 ),
-                Official1447Seed.data(),
+                listOf(Official1447Seed.data(), Official1448Seed.data()),
             )
             OfficialPdfSyncScheduler.schedule(this@HilalApplication)
             val currentSettings = settings.settings.first()

@@ -1,0 +1,12 @@
+.gradle/
+**/.gradle/
+**/build/
+!/build/
+/build/*
+!/build/apk/
+/build/apk/*
+!/build/apk/.gitkeep
+local.properties
+release/signing-credentials.txt
+*.jks
+*.keystore
