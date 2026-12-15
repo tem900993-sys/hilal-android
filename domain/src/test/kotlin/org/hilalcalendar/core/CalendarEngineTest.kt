@@ -61,6 +61,14 @@ class CalendarEngineTest {
         assertNotEquals(first.month, following.month)
     }
 
+    @Test fun civilMonthInfoHandlesThirtyDayMonth() {
+        val info = CalendarEngine.civilMonthInfo(LocalDate.parse("2026-01-19"))
+
+        assertEquals(LocalDate.parse("2025-12-21"), info.startDate)
+        assertEquals(30, info.days)
+        assertEquals(1, CalendarEngine.fromCivilTabular(info.startDate.plusDays(30)).day)
+    }
+
     @Test fun phaseIlluminationIsBounded() {
         val phase = CalendarEngine.lunarPhase(LocalDate.parse("2026-11-23"))
         assertTrue(phase.ageDays in 0.0..29.530588853)

@@ -52,7 +52,7 @@ object CalendarEngine {
     fun civilMonthInfo(date: LocalDate): HijriMonthInfo {
         val current = fromCivilTabular(date)
         val firstDay = date.minusDays((current.day - 1).toLong())
-        val length = (1..30).first { day ->
+        val length = (1..31).first { day ->
             val candidate = fromCivilTabular(firstDay.plusDays((day - 1).toLong()))
             candidate.year != current.year || candidate.month != current.month
         } - 1
