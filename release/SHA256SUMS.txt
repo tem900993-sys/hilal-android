@@ -5,3 +5,4 @@ c1abfcccf1d9015ceebade053c9ded5d33de43274b1db4cb8f3c17dd6c060fa7  hilal-android-
 574949654c2012f761ed57c8379f794f5fa17620822edd8ba265a2d0fb882c1e  app-icon-preview.png
 d14b10fa95186b29d0ae898cbcfe928714c8a8d17ad34356f92b6525716d6acb  hilal-android-source-1.2.0.zip
 5824871697e15059c2e1789dca9e973eb13f52c3a2f87832a24f8cbe19dc1b0c  Mawaqit-Al-Ahilla-v1.2.3-release.apk
+96321df5d6cca2c78e281a3c40e4b7b11b5168436560d0da84fafa057ef7828a  Mawaqit-Al-Ahilla-v1.2.4-release.apk

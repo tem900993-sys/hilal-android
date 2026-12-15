@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -127,8 +128,47 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val crashFile = File(filesDir, "crash.txt")
         val startupCrash = crashFile.takeIf { it.isFile }?.readText()?.take(3000)
-        crashFile.delete()
-        setContent { HilalTheme { HilalRoot(startupCrash = startupCrash) } }
+        if (startupCrash != null) {
+            setContent {
+                MaterialTheme {
+                    StartupCrashScreen(startupCrash) {
+                        crashFile.delete()
+                        recreate()
+                    }
+                }
+            }
+        } else {
+            setContent { HilalTheme { HilalRoot() } }
+        }
+    }
+}
+
+@Composable
+private fun StartupCrashScreen(details: String, onContinue: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("تفاصيل تعطل التطبيق", style = MaterialTheme.typography.titleLarge)
+        Text("انسخ هذه التفاصيل وأرسلها لتحديد سبب الإغلاق:")
+        SelectionContainer(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            Text(
+                details,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            Text("متابعة إلى التطبيق")
+        }
     }
 }
 
@@ -242,7 +282,7 @@ private fun HilalTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun HilalRoot(vm: HilalViewModel = viewModel(), startupCrash: String? = null) {
+private fun HilalRoot(vm: HilalViewModel = viewModel()) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val records by vm.records.collectAsStateWithLifecycle()
@@ -267,7 +307,6 @@ private fun HilalRoot(vm: HilalViewModel = viewModel(), startupCrash: String? = 
     var remoteReview by remember { mutableStateOf<String?>(null) }
     var officialReviewYear by remember { mutableStateOf<Int?>(null) }
     var pendingEventReminder by remember { mutableStateOf<PendingEventReminder?>(null) }
-    var startupCrashDetails by rememberSaveable { mutableStateOf(startupCrash) }
 
     val openOfficialUrl: (String) -> Unit = { link ->
         val uri = link.toUri()
@@ -456,13 +495,6 @@ private fun HilalRoot(vm: HilalViewModel = viewModel(), startupCrash: String? = 
             )
         }
     }
-
-    if (startupCrashDetails != null) AlertDialog(
-        onDismissRequest = { startupCrashDetails = null },
-        title = { Text("تعطل سابق للتطبيق") },
-        text = { Text("حدث تعطل قبل الإغلاق السابق. تفاصيل التشخيص:\n\n${startupCrashDetails.orEmpty()}") },
-        confirmButton = { TextButton(onClick = { startupCrashDetails = null }) { Text("إغلاق") } },
-    )
 
     if (showAbout) AlertDialog(
         onDismissRequest = { showAbout = false },
