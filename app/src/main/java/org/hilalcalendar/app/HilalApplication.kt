@@ -2,6 +2,7 @@ package org.hilalcalendar.app
 
 import android.app.Application
 import androidx.work.WorkManager
+import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,14 @@ class HilalApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                val log = "Thread: ${thread.name}\n${error.stackTraceToString()}"
+                File(filesDir, "crash.txt").writeText(log)
+            }
+            previousHandler?.uncaughtException(thread, error)
+        }
         ReminderScheduler.createChannel(this)
         appScope.launch {
             val json = resources.openRawResource(R.raw.official_hilal_forecasts).bufferedReader().use { it.readText() }

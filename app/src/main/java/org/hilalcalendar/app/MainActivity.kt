@@ -100,6 +100,7 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.io.File
 import java.io.Reader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -124,7 +125,10 @@ import org.hilalcalendar.app.sync.OfficialPdfSyncScheduler
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { HilalTheme { HilalRoot() } }
+        val crashFile = File(filesDir, "crash.txt")
+        val startupCrash = crashFile.takeIf { it.isFile }?.readText()?.take(3000)
+        crashFile.delete()
+        setContent { HilalTheme { HilalRoot(startupCrash = startupCrash) } }
     }
 }
 
@@ -238,7 +242,7 @@ private fun HilalTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun HilalRoot(vm: HilalViewModel = viewModel()) {
+private fun HilalRoot(vm: HilalViewModel = viewModel(), startupCrash: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val records by vm.records.collectAsStateWithLifecycle()
@@ -263,6 +267,7 @@ private fun HilalRoot(vm: HilalViewModel = viewModel()) {
     var remoteReview by remember { mutableStateOf<String?>(null) }
     var officialReviewYear by remember { mutableStateOf<Int?>(null) }
     var pendingEventReminder by remember { mutableStateOf<PendingEventReminder?>(null) }
+    var startupCrashDetails by rememberSaveable { mutableStateOf(startupCrash) }
 
     val openOfficialUrl: (String) -> Unit = { link ->
         val uri = link.toUri()
@@ -451,6 +456,13 @@ private fun HilalRoot(vm: HilalViewModel = viewModel()) {
             )
         }
     }
+
+    if (startupCrashDetails != null) AlertDialog(
+        onDismissRequest = { startupCrashDetails = null },
+        title = { Text("تعطل سابق للتطبيق") },
+        text = { Text("حدث تعطل قبل الإغلاق السابق. تفاصيل التشخيص:\n\n${startupCrashDetails.orEmpty()}") },
+        confirmButton = { TextButton(onClick = { startupCrashDetails = null }) { Text("إغلاق") } },
+    )
 
     if (showAbout) AlertDialog(
         onDismissRequest = { showAbout = false },
